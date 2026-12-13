@@ -1,0 +1,486 @@
+/* Reset básico e fontes */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    /* Cor de fundo principal (escura) */
+    background-color: #1a1a1a; 
+    /* Cor do texto principal (clara) */
+    color: #e0e0e0; 
+    line-height: 1.6;
+}
+
+/* Navegação */
+nav {
+    /* Um cinza escuro, ligeiramente mais claro que o fundo */
+    background-color: #242424; 
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333; /* Borda sutil */
+}
+nav .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+/* O verde (nosso destaque) vai contrastar bem com o escuro */
+nav a:hover {
+    color: #4CAF50; 
+}
+
+/* Conteúdo Principal (Card) */
+main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    /* Cor de "card", igual à nav */
+    background-color: #242424; 
+    border-radius: 8px;
+    /* Sombra mais escura */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3); 
+    border: 1px solid #333;
+}
+
+h1, h2 {
+    /* Títulos em branco */
+    color: #ffffff; 
+    margin-bottom: 1rem;
+    /* Borda inferior mais clara */
+    border-bottom: 2px solid #444; 
+    padding-bottom: 0.5rem;
+}
+
+/* Formulários */
+form {
+    /* Fundo do formulário ligeiramente diferente */
+    background: #2f2f2f; 
+    padding: 1.5rem;
+    border: 1px solid #444; /* Borda mais clara */
+    border-radius: 5px;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+label {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: #f0f0f0; /* Texto do label claro */
+}
+
+/* Inputs e Selects */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea,
+select {
+    width: 100%;
+    padding: 0.75rem;
+    /* Fundo escuro para inputs */
+    background-color: #333; 
+    /* Texto claro para inputs */
+    color: #e0e0e0; 
+    /* Borda sutil */
+    border: 1px solid #555; 
+    border-radius: 4px;
+    font-size: 1rem;
+}
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Botões (Mantivemos as cores de destaque) */
+button {
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s, transform 0.2s;
+}
+.btn-primary {
+    background-color: #4CAF50; /* Verde */
+    color: white;
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+.btn-primary:hover {
+    background-color: #45a049;
+    transform: translateY(-2px);
+}
+.btn-danger {
+    background-color: #f44336; /* Vermelho */
+    color: white;
+}
+.btn-warning {
+    background-color: #ff9800; /* Laranja */
+    color: white;
+}
+.btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+}
+
+/* Tabelas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+th, td {
+    padding: 0.75rem;
+    text-align: left;
+    /* Borda da tabela mais clara */
+    border-bottom: 1px solid #444; 
+}
+th {
+    /* Cabeçalho da tabela escuro */
+    background-color: #333; 
+}
+tr:hover {
+    /* Hover da linha */
+    background-color: #2f2f2f; 
+}
+.actions {
+    min-width: 130px;
+}
+
+/* Responsividade (Sem mudanças aqui) */
+@media (max-width: 768px) {
+    nav {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    nav ul {
+        flex-direction: column;
+        width: 100%;
+        text-align: center;
+    }
+    form {
+        grid-template-columns: 1fr;
+    }
+    .btn-primary {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Rodapé */
+footer {
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    /* Texto do rodapé mais sutil */
+    color: #888; 
+    /* Borda superior mais clara */
+    border-top: 1px solid #444; 
+}
+
+/* (Bônus) Estilo para os cards do Dashboard */
+#dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+.stat-card {
+    background-color: #2f2f2f;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #444;
+    text-align: center;
+}
+.stat-card h2 {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0.5rem;
+}
+.stat-card p {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #4CAF50; /* Destaque verde */
+}
+
+/* Estilo para o cabeçalho do Dashboard */
+.dashboard-header {
+    margin-bottom: 20px;
+}
+
+/* Estilos da página de login */
+.login-box {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 400px;
+    padding: 40px;
+    transform: translate(-50%, -50%);
+    background: #242424;
+    box-sizing: border-box;
+    box-shadow: 0 15px 25px rgba(0,0,0,.6);
+    border-radius: 10px;
+}
+
+.login-box h2 {
+    margin: 0 0 30px;
+    padding: 0;
+    color: #fff;
+    text-align: center;
+}
+
+.login-box .user-box {
+    position: relative;
+}
+
+.login-box .user-box input {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 16px;
+    color: #fff;
+    margin-bottom: 30px;
+    border: none;
+    border-bottom: 1px solid #fff;
+    outline: none;
+    background: transparent;
+}
+
+.login-box .user-box label {
+    position: absolute;
+    top:0;
+    left: 0;
+    padding: 10px 0;
+    font-size: 16px;
+    color: #fff;
+    pointer-events: none;
+    transition: .5s;
+}
+
+.login-box .user-box input:focus ~ label,
+.login-box .user-box input:valid ~ label {
+    top: -30px;
+    left: 0;
+    color: #4CAF50;
+    font-size: 12px;
+}
+
+.login-box form button {
+    position: relative;
+    display: inline-block;
+    padding: 10px 20px;
+    color: #4CAF50;
+    font-size: 16px;
+    text-decoration: none;
+    text-transform: uppercase;
+    overflow: hidden;
+    transition: .5s;
+    margin-top: 40px;
+    letter-spacing: 4px
+}
+
+.login-box button:hover {
+    background: #4CAF50;
+    color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 0 5px #4CAF50,
+                0 0 25px #4CAF50,
+                0 0 50px #4CAF50,
+                0 0 100px #4CAF50;
+}
+
+/* Layout para páginas com formulário e tabela */
+.container {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.form-container {
+    flex: 1;
+    min-width: 350px;
+}
+
+.table-container {
+    flex: 2;
+    min-width: 400px;
+    overflow-x: auto; /* Garante que a tabela não quebre o layout em telas menores */
+}
+
+/* Layout específico para a página de estoque */
+.estoque-container {
+    display: flex;
+    gap: 2rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.form-container-estoque {
+    flex: 1;
+    min-width: 300px;
+    background: #2f2f2f;
+    padding: 1.5rem;
+    border: 1px solid #444;
+    border-radius: 5px;
+}
+
+.form-container-estoque h2 {
+    margin-top: 0;
+}
+
+/* Ações do formulário (botões) */
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Novos estilos de botão */
+.btn-secondary {
+    background-color: #6c757d; /* Cinza */
+    color: white;
+}
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-success {
+    background-color: #28a745; /* Verde mais vivo */
+    color: white;
+}
+.btn-success:hover {
+    background-color: #218838;
+}
+
+/* Ajuste no botão primário dentro de .form-actions */
+.form-actions .btn-primary {
+    grid-column: auto; /* Reseta o grid-column */
+}
+
+label.inline-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: normal; /* Opcional: torna o texto do label normal */
+}
+
+label.inline-label input[type="checkbox"] {
+    width: auto; /* Permite que o checkbox tenha seu tamanho natural */
+}
+
+.form-group small {
+    color: #aaa;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+/* Container para páginas de largura total */
+.container-full {
+    width: 100%;
+}
+
+/* Estilos de status para a página de histórico */
+.status {
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    color: white;
+}
+
+.status-entrada {
+    background-color: #28a745; /* Verde */
+}
+
+.status-saida {
+    background-color: #f44336; /* Vermelho */
+}
+
+/* Estilo para o indicador de alerta na navegação */
+.badge {
+    background-color: #f44336; /* Vermelho */
+    color: white;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    border-radius: 10px;
+    margin-left: 0.5rem;
+    vertical-align: top;
+}
+/* Estilos para o Modal */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+    padding-top: 60px;
+}
+
+.modal-content {
+    background-color: #2f2f2f;
+    margin: 5% auto; /* 15% from the top and centered */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%; /* Could be more or less, depending on screen size */
+    max-width: 600px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#lote-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+}
+
+#lote-list li {
+    background-color: #333;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #444;
+}

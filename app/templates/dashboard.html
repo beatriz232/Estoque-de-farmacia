@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="dashboard-header">
+        <h1>Painel de Controle</h1>
+        <p>Bem-vindo ao Sistema de Gestão da Farmácia.</p>
+    </div>
+
+    <div id="dashboard-stats">
+        <div class="stat-card">
+            <h2>Total de Produtos</h2>
+            <p id="count-produtos">0</p>
+        </div>
+        <div class="stat-card">
+            <h2>Itens em Baixo Estoque</h2>
+            <p id="count-baixo-estoque">0</p>
+        </div>
+        <div class="stat-card">
+            <h2>Total de Usuários</h2>
+            <p id="count-usuarios">0</p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

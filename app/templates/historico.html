@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-full">
+    <h1>Histórico de Movimentação de Estoque</h1>
+    <p>Todas as entradas e saídas de produtos são registradas aqui.</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Data/Hora</th>
+                    <th>Produto</th>
+                    <th>Lote</th>
+                    <th>Validade</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Usuário</th>
+                </tr>
+            </thead>
+            <tbody id="lista-historico">
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/historico.js') }}"></script>
+{% endblock %}

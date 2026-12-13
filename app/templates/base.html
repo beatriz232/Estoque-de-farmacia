@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if session.logged_in %}
+    <nav>
+        <a href="{{ url_for('views.index') }}" class="logo">Farmácia</a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('views.index') }}">Gestão</a></li>
+            <li><a href="{{ url_for('views.usuarios_page') }}">Usuários</a></li>
+            <li><a href="{{ url_for('views.produtos_page') }}">Produtos</a></li>
+            <li><a href="{{ url_for('views.estoque_page') }}">Estoque</a></li>
+            <li><a href="{{ url_for('views.historico_page') }}">Histórico</a></li>
+            <li>
+                <a href="{{ url_for('views.alertas_page') }}">
+                    Alertas
+                    <span id="alert-badge" class="badge" style="display: none;">0</span>
+                </a>
+            </li>
+            <li><a href="{{ url_for('auth.logout') }}">Sair</a></li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 - Sistema de Gestão de Farmácia</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h2 id="form-title">Cadastrar Novo Produto</h2>
+        <form id="form-produto">
+            <input type="hidden" id="produto-id">
+            
+            <div class="form-group">
+                <label for="nome">Nome do Produto:</label>
+                <input type="text" id="nome" name="nome" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="fabricante">Fabricante:</label>
+                <input type="text" id="fabricante" name="fabricante">
+            </div>
+
+            <div class="form-group">
+                <label for="preco">Preço (R$):</label>
+                <input type="number" id="preco" name="preco" step="0.01" min="0" required>
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="descricao">Descrição:</label>
+                <textarea id="descricao" name="descricao" rows="3"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Cadastrar</button>
+                <button type="button" id="cancel-button" class="btn-secondary">Limpar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <h2>Produtos Cadastrados</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Fabricante</th>
+                    <th>Preço</th>
+                    <th>Qtd. Total</th>
+                    <th class="actions">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista-produtos">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="lote-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <h2>Lotes do Produto: <span id="lote-modal-product-name"></span></h2>
+        <ul id="lote-list">
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/produtos.js') }}"></script>
+{% endblock %}
