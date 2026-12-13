@@ -75,8 +75,8 @@ Pré-requisito: [Python 3.11+](https://www.python.org/downloads/) instalado.
 
 ```powershell
 # 1. Clone o repositório e entre na pasta
-git clone https://github.com/beatriz232/sistema-gestao-farmacia.git
-cd sistema-gestao-farmacia
+git clone https://github.com/beatriz232/Estoque-de-farm-cia-.git
+cd Estoque-de-farm-cia-
 
 # 2. Crie e ative o ambiente virtual
 python -m venv .venv
