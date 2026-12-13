@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -5,6 +7,7 @@ from config import Config
 
 db = SQLAlchemy()
 migrate = Migrate()
+
 
 def create_app(config_class=Config):
     app = Flask(__name__)
@@ -27,13 +30,17 @@ def create_app(config_class=Config):
 
     from .routes.historico_routes import bp_historico
     app.register_blueprint(bp_historico, url_prefix='/api/historico')
-    
+
     from .routes.alertas_routes import bp_alertas
     app.register_blueprint(bp_alertas, url_prefix='/api/alertas')
 
     from .routes.auth_routes import bp_auth
     app.register_blueprint(bp_auth, url_prefix='/')
 
-    from . import models
+    from . import models  # noqa: F401
+
+    @app.context_processor
+    def inject_globals():
+        return {'ano_atual': date.today().year}
 
     return app
