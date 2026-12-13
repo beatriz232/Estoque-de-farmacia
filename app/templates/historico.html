@@ -1,28 +1,43 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
+
+{% block title %}Histórico · Sistema de Farmácia{% endblock %}
 
 {% block content %}
 <div class="container-full">
-    <h1>Histórico de Movimentação de Estoque</h1>
-    <p>Todas as entradas e saídas de produtos são registradas aqui.</p>
-
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Data/Hora</th>
-                    <th>Produto</th>
-                    <th>Lote</th>
-                    <th>Validade</th>
-                    <th>Tipo</th>
-                    <th>Quantidade</th>
-                    <th>Usuário</th>
-                </tr>
-            </thead>
-            <tbody id="lista-historico">
-            </tbody>
-        </table>
+    <div class="cabecalho-pagina">
+        <h1>Histórico de Movimentação de Estoque</h1>
+        <p>Todas as entradas e saídas de produtos são registradas aqui (últimas 200).</p>
     </div>
+
+    <section class="painel">
+        <div class="barra-tabela">
+            <label class="campo-busca">
+                {{ icone('busca') }}
+                <span class="sr-only">Buscar no histórico</span>
+                <input type="search" id="busca-historico" placeholder="Buscar por produto, lote, tipo ou usuário">
+            </label>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data/Hora</th>
+                        <th>Produto</th>
+                        <th>Lote</th>
+                        <th>Validade</th>
+                        <th>Tipo</th>
+                        <th class="numero">Quantidade</th>
+                        <th>Usuário</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-historico">
+                    <tr data-vazio><td colspan="8" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 {% endblock %}
 

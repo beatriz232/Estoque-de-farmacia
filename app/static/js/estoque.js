@@ -1,57 +1,53 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-entrada-lote');
     const selectProduto = document.getElementById('select-produto');
+    const inputValidade = document.getElementById('data_validade');
+    const botaoEnviar = form.querySelector('button[type="submit"]');
+
+    // Impede escolher uma validade no passado (o servidor também valida)
+    inputValidade.min = hojeISO();
 
     async function carregarDropdownProdutos() {
         try {
-            const response = await fetch('/api/produtos');
-            if (!response.ok) throw new Error('Falha ao carregar produtos');
-            const produtos = await response.json();
+            const produtos = await requisitar('/api/produtos');
+            const opcoes = produtos.map((p) =>
+                `<option value="${escapeHTML(p.id)}">${escapeHTML(p.nome)}</option>`
+            ).join('');
+            selectProduto.innerHTML = `<option value="">Selecione um produto...</option>${opcoes}`;
 
-            selectProduto.innerHTML = '<option value="">Selecione um produto...</option>';
-            produtos.forEach(p => {
-                const option = `<option value="${p.id}">${p.nome}</option>`;
-                selectProduto.innerHTML += option;
-            });
+            // Permite chegar aqui já com o produto escolhido: /estoque?produto=3
+            const produtoUrl = new URLSearchParams(window.location.search).get('produto');
+            if (produtoUrl) selectProduto.value = produtoUrl;
         } catch (error) {
-            console.error("Erro ao carregar dropdown de produtos:", error);
-            alert('Não foi possível carregar a lista de produtos.');
+            console.error('Erro ao carregar dropdown de produtos:', error);
+            selectProduto.innerHTML = '<option value="">Erro ao carregar produtos</option>';
+            notificar('Não foi possível carregar a lista de produtos.', 'erro');
         }
     }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!form.reportValidity()) return;
 
         const data = {
             produto_id: selectProduto.value,
-            codigo_lote: document.getElementById('codigo_lote').value,
-            data_validade: document.getElementById('data_validade').value,
-            quantidade: document.getElementById('quantidade').value
+            codigo_lote: document.getElementById('codigo_lote').value.trim(),
+            data_validade: inputValidade.value,
+            quantidade: document.getElementById('quantidade').value,
         };
 
-        if (!data.produto_id || !data.codigo_lote || !data.data_validade || !data.quantidade) {
-            alert('Todos os campos são obrigatórios.');
-            return;
-        }
-
+        botaoEnviar.disabled = true;
         try {
-            const response = await fetch('/api/estoque/entrada', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-
-            const result = await response.json();
-
-            if (response.ok) {
-                form.reset();
-                alert(result.mensagem);
-            } else {
-                alert(`Erro: ${result.erro}`);
-            }
+            const result = await requisitar('/api/estoque/entrada', { json: data });
+            form.reset();
+            notificar(result.mensagem, 'sucesso');
+            document.dispatchEvent(new Event('estoque-alterado'));
+            selectProduto.focus();
         } catch (error) {
             console.error('Erro ao registrar entrada de lote:', error);
-            alert('Ocorreu um erro de comunicação. Tente novamente.');
+            notificar(error.message, 'erro');
+        } finally {
+            botaoEnviar.disabled = false;
         }
     });
 

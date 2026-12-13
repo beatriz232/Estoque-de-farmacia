@@ -1,39 +1,33 @@
 document.addEventListener('DOMContentLoaded', () => {
     const tbody = document.getElementById('lista-historico');
+    const filtrar = ativarBusca(document.getElementById('busca-historico'), tbody);
 
     async function carregarHistorico() {
         try {
-            const response = await fetch('/api/historico');
-            if (!response.ok) throw new Error('Falha ao carregar o histórico');
-            const historico = await response.json();
-
-            tbody.innerHTML = '';
+            const historico = await requisitar('/api/historico');
             if (historico.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8">Nenhuma movimentação de estoque registrada.</td></tr>';
+                tbody.innerHTML = linhaMensagem(8, 'Nenhuma movimentação de estoque registrada.');
                 return;
             }
-
-            historico.forEach(item => {
-                const tr = document.createElement('tr');
-                const timestamp = new Date(item.timestamp).toLocaleString('pt-BR');
-                const dataValidade = new Date(item.data_validade).toLocaleDateString('pt-BR');
-                const tipoClasse = item.tipo_movimento === 'Entrada' ? 'status-entrada' : 'status-saida';
-
-                tr.innerHTML = `
-                    <td>${item.id}</td>
-                    <td>${timestamp}</td>
-                    <td>${item.produto_nome}</td>
-                    <td>${item.codigo_lote}</td>
-                    <td>${dataValidade}</td>
-                    <td><span class="status ${tipoClasse}">${item.tipo_movimento}</span></td>
-                    <td>${item.quantidade}</td>
-                    <td>${item.usuario_nome}</td>
+            tbody.innerHTML = historico.map((item) => {
+                const tipoClasse = item.tipo_movimento === 'Entrada' ? 'etiqueta-entrada' : 'etiqueta-saida';
+                return `
+                    <tr>
+                        <td>${escapeHTML(item.id)}</td>
+                        <td class="nowrap">${escapeHTML(formatarDataHora(item.timestamp))}</td>
+                        <td>${escapeHTML(item.produto_nome)}</td>
+                        <td>${escapeHTML(item.codigo_lote)}</td>
+                        <td>${escapeHTML(formatarData(item.data_validade))}</td>
+                        <td><span class="etiqueta ${tipoClasse}">${escapeHTML(item.tipo_movimento)}</span></td>
+                        <td class="numero">${escapeHTML(item.quantidade)}</td>
+                        <td>${escapeHTML(item.usuario_nome)}</td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
-            });
+            }).join('');
+            filtrar();
         } catch (error) {
-            console.error("Erro ao carregar histórico:", error);
-            tbody.innerHTML = '<tr><td colspan="8">Erro ao carregar o histórico de movimentações.</td></tr>';
+            console.error('Erro ao carregar histórico:', error);
+            tbody.innerHTML = linhaMensagem(8, 'Erro ao carregar o histórico de movimentações.');
         }
     }
 

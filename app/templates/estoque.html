@@ -1,35 +1,51 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
+
+{% block title %}Entrada de lotes · Sistema de Farmácia{% endblock %}
 
 {% block content %}
+<div class="cabecalho-pagina">
+    <h1>Entrada de Lote no Estoque</h1>
+    <p>Registre os lotes de produtos que chegam à farmácia.</p>
+</div>
+
 <div class="container">
-    <div class="form-container">
-        <h1>Entrada de Lote no Estoque</h1>
-        <p>Use o formulário abaixo para registrar novos lotes de produtos que chegam.</p>
-        
-        <form id="form-entrada-lote">
-            <div class="form-group">
-                <label for="select-produto">Produto:</label>
+    <section class="form-container painel">
+        <h2>Dados do lote</h2>
+        <form id="form-entrada-lote" class="form-grid">
+            <div class="form-group full-width">
+                <label for="select-produto">Produto</label>
                 <select id="select-produto" name="produto_id" required>
                     <option value="">Carregando produtos...</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="codigo_lote">Código do Lote:</label>
-                <input type="text" id="codigo_lote" name="codigo_lote" required>
+                <label for="codigo_lote">Código do lote</label>
+                <input type="text" id="codigo_lote" name="codigo_lote" maxlength="100" autocomplete="off" required>
             </div>
             <div class="form-group">
-                <label for="data_validade">Data de Validade:</label>
+                <label for="data_validade">Data de validade</label>
                 <input type="date" id="data_validade" name="data_validade" required>
             </div>
             <div class="form-group">
-                <label for="quantidade">Quantidade Recebida:</label>
-                <input type="number" id="quantidade" name="quantidade" min="1" required>
+                <label for="quantidade">Quantidade recebida</label>
+                <input type="number" id="quantidade" name="quantidade" min="1" step="1" required>
             </div>
             <div class="form-actions">
-                <button type="submit" class="btn-success">Registrar Entrada de Lote</button>
+                <button type="submit" class="btn-primary">Registrar entrada de lote</button>
             </div>
         </form>
-    </div>
+    </section>
+
+    <aside class="painel card-regras" aria-labelledby="titulo-regras">
+        <h2 id="titulo-regras">{{ icone('info') }} Como funciona</h2>
+        <ul class="lista-regras">
+            <li><strong>FEFO:</strong> nas vendas, sai primeiro o lote que vence antes (<em>First Expired, First Out</em>).</li>
+            <li><strong>Vencidos bloqueados:</strong> não é possível dar entrada em lote vencido, e lotes vencidos não entram no estoque disponível para venda.</li>
+            <li><strong>Mesmo código, mesma validade:</strong> se o lote já existe para o produto, a quantidade é somada — desde que a validade seja a mesma.</li>
+            <li><strong>Histórico:</strong> toda entrada fica registrada com data, hora e usuário responsável.</li>
+        </ul>
+    </aside>
 </div>
 {% endblock %}
 

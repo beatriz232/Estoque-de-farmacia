@@ -1,26 +1,33 @@
 {% extends "base.html" %}
 
+{% block title %}Usuários · Sistema de Farmácia{% endblock %}
+
 {% block content %}
+<div class="cabecalho-pagina">
+    <h1>Usuários</h1>
+    <p>Gerencie quem tem acesso ao sistema. Somente administradores veem esta página.</p>
+</div>
+
 <div class="container">
-    <div class="form-container">
+    <section class="form-container painel">
         <h2 id="form-title">Cadastrar Novo Usuário</h2>
-        <form id="form-usuarios">
+        <form id="form-usuarios" class="form-grid">
             <input type="hidden" id="usuario-id">
-            
-            <div class="form-group">
-                <label for="nome">Nome Completo:</label>
-                <input type="text" id="nome" name="nome" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
+
+            <div class="form-group full-width">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" name="nome" maxlength="100" required>
             </div>
 
-            <div class="form-group" id="password-group">
-                <label for="senha">Senha:</label>
-                <input type="password" id="senha" name="senha" required>
-                <small>A senha é obrigatória apenas para novos usuários.</small>
+            <div class="form-group full-width">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" maxlength="120" autocomplete="off" required>
+            </div>
+
+            <div class="form-group full-width" id="password-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" minlength="6" autocomplete="new-password" required>
+                <small>Mínimo de 6 caracteres. Obrigatória apenas para novos usuários.</small>
             </div>
 
             <div class="form-group full-width">
@@ -29,30 +36,33 @@
                     Este usuário é um Administrador
                 </label>
             </div>
-            
+
             <div class="form-actions">
                 <button type="submit" class="btn-primary">Cadastrar</button>
                 <button type="button" id="cancel-button" class="btn-secondary">Limpar</button>
             </div>
         </form>
-    </div>
+    </section>
 
-    <div class="table-container">
+    <section class="table-container-wrapper painel">
         <h2>Usuários Cadastrados</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome</th>
-                    <th>Email</th>
-                    <th>Admin</th>
-                    <th class="actions">Ações</th>
-                </tr>
-            </thead>
-            <tbody id="lista-usuarios">
-            </tbody>
-        </table>
-    </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Perfil</th>
+                        <th class="actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-usuarios">
+                    <tr data-vazio><td colspan="5" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 {% endblock %}
 

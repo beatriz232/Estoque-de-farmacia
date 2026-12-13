@@ -5,36 +5,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const userIdInput = document.getElementById('usuario-id');
     const passwordGroup = document.getElementById('password-group');
     const passwordInput = document.getElementById('senha');
+    const botaoSalvar = form.querySelector('button[type="submit"]');
+    const usuarioLogadoId = document.body.dataset.usuarioId;
 
     async function carregarUsuarios() {
         try {
-            const response = await fetch('/api/usuarios');
-            if (!response.ok) throw new Error('Falha ao carregar usuários');
-            const usuarios = await response.json();
-
-            tbody.innerHTML = '';
+            const usuarios = await requisitar('/api/usuarios');
             if (usuarios.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5">Nenhum usuário cadastrado.</td></tr>';
+                tbody.innerHTML = linhaMensagem(5, 'Nenhum usuário cadastrado.');
                 return;
             }
 
-            usuarios.forEach(usuario => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${usuario.id}</td>
-                    <td>${usuario.nome}</td>
-                    <td>${usuario.email}</td>
-                    <td>${usuario.is_admin ? 'Sim' : 'Não'}</td>
-                    <td class="actions">
-                        <button class="btn-warning btn-sm btn-editar" data-id="${usuario.id}">Editar</button>
-                        <button class="btn-danger btn-sm btn-excluir" data-id="${usuario.id}">Excluir</button>
-                    </td>
+            tbody.innerHTML = usuarios.map((usuario) => {
+                const id = escapeHTML(usuario.id);
+                const souEu = String(usuario.id) === usuarioLogadoId;
+                const perfil = usuario.is_admin
+                    ? '<span class="etiqueta etiqueta-admin">Administrador</span>'
+                    : '<span class="etiqueta etiqueta-neutra">Funcionário</span>';
+                return `
+                    <tr>
+                        <td>${id}</td>
+                        <td>${escapeHTML(usuario.nome)}${souEu ? ' <small class="texto-suave">(você)</small>' : ''}</td>
+                        <td>${escapeHTML(usuario.email)}</td>
+                        <td>${perfil}</td>
+                        <td class="actions">
+                            <div class="grupo-acoes">
+                                <button type="button" class="btn-warning btn-sm btn-editar" data-id="${id}">Editar</button>
+                                <button type="button" class="btn-danger btn-sm btn-excluir" data-id="${id}" data-nome="${escapeHTML(usuario.nome)}"${souEu ? ' disabled title="Você não pode excluir o seu próprio usuário"' : ''}>Excluir</button>
+                            </div>
+                        </td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
-            });
+            }).join('');
         } catch (error) {
-            console.error("Erro ao carregar usuários:", error);
-            tbody.innerHTML = '<tr><td colspan="5">Erro ao carregar a lista de usuários.</td></tr>';
+            console.error('Erro ao carregar usuários:', error);
+            tbody.innerHTML = linhaMensagem(5, `Erro ao carregar a lista de usuários: ${error.message}`);
         }
     }
 
@@ -42,106 +47,91 @@ document.addEventListener('DOMContentLoaded', () => {
         form.reset();
         userIdInput.value = '';
         formTitle.textContent = 'Cadastrar Novo Usuário';
-        document.querySelector('button[type="submit"]').textContent = 'Cadastrar';
-        passwordGroup.style.display = 'block';
+        botaoSalvar.textContent = 'Cadastrar';
+        passwordGroup.hidden = false;
         passwordInput.required = true;
     }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!form.reportValidity()) return;
 
         const id = userIdInput.value;
         const data = {
-            nome: document.getElementById('nome').value,
-            email: document.getElementById('email').value,
-            is_admin: document.getElementById('is_admin').checked
+            nome: document.getElementById('nome').value.trim(),
+            email: document.getElementById('email').value.trim().toLowerCase(),
+            is_admin: document.getElementById('is_admin').checked,
         };
+        if (!id) data.senha = passwordInput.value;
 
-        if (!id) {
-            data.senha = passwordInput.value;
-        }
-
-        const url = id ? `/api/usuarios/${id}` : '/api/usuarios';
-        const method = id ? 'PUT' : 'POST';
-
+        botaoSalvar.disabled = true;
         try {
-            const response = await fetch(url, {
-                method: method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
+            await requisitar(id ? `/api/usuarios/${id}` : '/api/usuarios', {
+                method: id ? 'PUT' : 'POST',
+                json: data,
             });
-
-            if (response.ok) {
-                resetForm();
-                await carregarUsuarios();
-                alert(id ? 'Usuário atualizado com sucesso!' : 'Usuário criado com sucesso!');
-            } else {
-                const erro = await response.json();
-                alert(`Erro: ${erro.erro}`);
-            }
+            resetForm();
+            await carregarUsuarios();
+            notificar(id ? 'Usuário atualizado com sucesso!' : 'Usuário criado com sucesso!', 'sucesso');
         } catch (error) {
             console.error('Erro ao salvar usuário:', error);
-            alert('Ocorreu um erro de comunicação. Tente novamente.');
+            notificar(error.message, 'erro');
+        } finally {
+            botaoSalvar.disabled = false;
         }
     });
 
-    tbody.addEventListener('click', async (e) => {
-        const target = e.target;
-
-        if (target.classList.contains('btn-excluir')) {
-            const id = target.dataset.id;
-            if (confirm(`Tem certeza que deseja excluir o usuário ID ${id}?`)) {
-                try {
-                    const response = await fetch(`/api/usuarios/${id}`, { method: 'DELETE' });
-                    if (response.ok) {
-                        await carregarUsuarios();
-                        alert('Usuário excluído com sucesso.');
-                    } else {
-                        const erro = await response.json();
-                        alert(`Erro: ${erro.erro}`);
-                    }
-                } catch (error) {
-                    console.error('Erro ao excluir usuário:', error);
-                    alert('Ocorreu um erro de comunicação. Tente novamente.');
-                }
-            }
-        }
-
-        if (target.classList.contains('btn-editar')) {
-            const id = target.dataset.id;
-            try {
-                const response = await fetch(`/api/usuarios/${id}`);
-                if (!response.ok) {
-                    alert('Não foi possível carregar os dados do usuário para edição.');
-                    return;
-                }
-                const usuario = await response.json();
-
-                userIdInput.value = usuario.id;
-                document.getElementById('nome').value = usuario.nome;
-                document.getElementById('email').value = usuario.email;
-                document.getElementById('is_admin').checked = usuario.is_admin;
-
-                formTitle.textContent = `Editando Usuário #${usuario.id}`;
-                document.querySelector('button[type="submit"]').textContent = 'Atualizar';
-                passwordGroup.style.display = 'none';
-                passwordInput.required = false;
-
-                window.scrollTo(0, 0);
-                document.getElementById('nome').focus();
-            } catch (error) {
-                console.error('Erro ao buscar usuário para edição:', error);
-                alert('Ocorreu um erro de comunicação. Tente novamente.');
-            }
-        }
-    });
-    
-    const cancelButton = document.getElementById('cancel-button');
-    if (cancelButton) {
-        cancelButton.addEventListener('click', () => {
-            resetForm();
+    async function excluirUsuario(botao) {
+        const { id, nome } = botao.dataset;
+        const ok = await confirmar({
+            titulo: 'Excluir usuário',
+            html: `<p>Tem certeza que deseja excluir <strong>${escapeHTML(nome)}</strong>?</p>
+                   <p class="texto-suave">Usuários com movimentações no histórico não podem ser excluídos.</p>`,
+            textoConfirmar: 'Excluir',
+            perigo: true,
         });
+        if (!ok) return;
+
+        try {
+            await requisitar(`/api/usuarios/${id}`, { method: 'DELETE' });
+            if (userIdInput.value === id) resetForm();
+            await carregarUsuarios();
+            notificar('Usuário excluído com sucesso.', 'sucesso');
+        } catch (error) {
+            console.error('Erro ao excluir usuário:', error);
+            notificar(error.message, 'erro');
+        }
     }
+
+    async function editarUsuario(botao) {
+        try {
+            const usuario = await requisitar(`/api/usuarios/${botao.dataset.id}`);
+            userIdInput.value = usuario.id;
+            document.getElementById('nome').value = usuario.nome;
+            document.getElementById('email').value = usuario.email;
+            document.getElementById('is_admin').checked = usuario.is_admin;
+
+            formTitle.textContent = `Editando Usuário #${usuario.id}`;
+            botaoSalvar.textContent = 'Atualizar';
+            passwordGroup.hidden = true;
+            passwordInput.required = false;
+
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('nome').focus({ preventScroll: true });
+        } catch (error) {
+            console.error('Erro ao buscar usuário para edição:', error);
+            notificar(error.message, 'erro');
+        }
+    }
+
+    tbody.addEventListener('click', (e) => {
+        const botao = e.target.closest('button');
+        if (!botao || botao.disabled) return;
+        if (botao.classList.contains('btn-excluir')) excluirUsuario(botao);
+        else if (botao.classList.contains('btn-editar')) editarUsuario(botao);
+    });
+
+    document.getElementById('cancel-button').addEventListener('click', resetForm);
 
     carregarUsuarios();
 });

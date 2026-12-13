@@ -1,25 +1,91 @@
 {% extends "base.html" %}
+{% from "_icones.html" import icone %}
+
+{% block title %}Painel · Sistema de Farmácia{% endblock %}
 
 {% block content %}
-    <div class="dashboard-header">
-        <h1>Painel de Controle</h1>
-        <p>Bem-vindo ao Sistema de Gestão da Farmácia.</p>
-    </div>
+<div class="dashboard-header cabecalho-pagina">
+    <h1>Painel de Controle</h1>
+    <p>Olá, {{ session.username }}! Este é o resumo do estoque da farmácia.</p>
+</div>
 
-    <div id="dashboard-stats">
-        <div class="stat-card">
+<div id="dashboard-stats" class="cards-resumo">
+    <a href="{{ url_for('views.produtos_page') }}" class="stat-card">
+        <span class="stat-icone stat-verde">{{ icone('produtos') }}</span>
+        <div>
             <h2>Total de Produtos</h2>
-            <p id="count-produtos">0</p>
+            <p id="count-produtos" class="stat-valor">–</p>
         </div>
-        <div class="stat-card">
+    </a>
+    <a href="{{ url_for('views.alertas_page') }}" class="stat-card">
+        <span class="stat-icone stat-laranja">{{ icone('estoque') }}</span>
+        <div>
             <h2>Itens em Baixo Estoque</h2>
-            <p id="count-baixo-estoque">0</p>
+            <p id="count-baixo-estoque" class="stat-valor">–</p>
         </div>
-        <div class="stat-card">
+    </a>
+    <a href="{{ url_for('views.alertas_page') }}" class="stat-card">
+        <span class="stat-icone stat-vermelho">{{ icone('calendario') }}</span>
+        <div>
+            <h2>Lotes Vencendo</h2>
+            <p id="count-vencendo" class="stat-valor">–</p>
+        </div>
+    </a>
+    {% if session.is_admin %}
+    <a href="{{ url_for('views.usuarios_page') }}" class="stat-card">
+    {% else %}
+    <div class="stat-card">
+    {% endif %}
+        <span class="stat-icone stat-azul">{{ icone('usuarios') }}</span>
+        <div>
             <h2>Total de Usuários</h2>
-            <p id="count-usuarios">0</p>
+            <p id="count-usuarios" class="stat-valor">–</p>
         </div>
-    </div>
+    {% if session.is_admin %}</a>{% else %}</div>{% endif %}
+</div>
+
+<div class="paineis">
+    <section class="painel" aria-labelledby="titulo-painel-baixo">
+        <div class="painel-cabecalho">
+            <h2 id="titulo-painel-baixo">Estoque baixo</h2>
+            <a href="{{ url_for('views.alertas_page') }}" class="link-ver-todos">Ver todos</a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th class="numero">Disponível</th>
+                    </tr>
+                </thead>
+                <tbody id="painel-baixo-estoque">
+                    <tr data-vazio><td colspan="2" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-painel-vencimento">
+        <div class="painel-cabecalho">
+            <h2 id="titulo-painel-vencimento">Próximos vencimentos</h2>
+            <a href="{{ url_for('views.alertas_page') }}" class="link-ver-todos">Ver todos</a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto / lote</th>
+                        <th>Validade</th>
+                        <th>Prazo</th>
+                    </tr>
+                </thead>
+                <tbody id="painel-vencimentos">
+                    <tr data-vazio><td colspan="3" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
 {% endblock %}
 
 {% block scripts %}

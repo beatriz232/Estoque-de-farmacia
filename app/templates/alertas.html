@@ -1,42 +1,53 @@
 {% extends "base.html" %}
 
+{% block title %}Alertas · Sistema de Farmácia{% endblock %}
+
 {% block content %}
 <div class="container-full">
-    <h1>Alertas de Estoque</h1>
-    <p>Verifique os produtos com baixo estoque e os lotes próximos do vencimento.</p>
+    <div class="cabecalho-pagina">
+        <h1>Alertas de Estoque</h1>
+        <p>Produtos com estoque disponível até {{ config.ESTOQUE_MINIMO }} unidades e lotes que vencem nos próximos {{ config.DIAS_ALERTA_VENCIMENTO }} dias.</p>
+    </div>
 
-    <div class="table-container">
+    <section class="painel">
         <h2>Alertas de Baixo Estoque</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome do Produto</th>
-                    <th>Fabricante</th>
-                    <th>Estoque Atual</th>
-                </tr>
-            </thead>
-            <tbody id="lista-alertas-baixo-estoque">
-            </tbody>
-        </table>
-    </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome do Produto</th>
+                        <th>Fabricante</th>
+                        <th class="numero">Estoque disponível</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-alertas-baixo-estoque">
+                    <tr data-vazio><td colspan="4" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-    <div class="table-container" style="margin-top: 2rem;">
+    <section class="painel">
         <h2>Alertas de Vencimento</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID Lote</th>
-                    <th>Produto</th>
-                    <th>Código Lote</th>
-                    <th>Data Validade</th>
-                    <th>Quantidade (Dias Restantes)</th>
-                </tr>
-            </thead>
-            <tbody id="lista-alertas-vencimento">
-            </tbody>
-        </table>
-    </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Lote</th>
+                        <th>Produto</th>
+                        <th>Código Lote</th>
+                        <th>Data Validade</th>
+                        <th class="numero">Quantidade</th>
+                        <th>Prazo</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-alertas-vencimento">
+                    <tr data-vazio><td colspan="6" class="celula-vazia">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 {% endblock %}
 
