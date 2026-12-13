@@ -1,7 +1,9 @@
-from app import db
+from datetime import date, datetime
+
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
-from sqlalchemy.ext.hybrid import hybrid_property
+
+from app import db
+
 
 class Usuario(db.Model):
     __tablename__ = 'usuarios'
@@ -18,8 +20,17 @@ class Usuario(db.Model):
     def check_password(self, senha):
         return check_password_hash(self.senha_hash, senha)
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'nome': self.nome,
+            'email': self.email,
+            'is_admin': bool(self.is_admin),
+        }
+
     def __repr__(self):
         return f'<Usuario {self.nome}>'
+
 
 class Produto(db.Model):
     __tablename__ = 'produtos'
@@ -30,12 +41,31 @@ class Produto(db.Model):
     preco = db.Column(db.Float, nullable=False, default=0.0)
     lotes = db.relationship('Lote', back_populates='produto', lazy='dynamic', cascade="all, delete-orphan")
 
-    @hybrid_property
+    @property
     def quantidade_total(self):
+        """Soma de todos os lotes, inclusive os vencidos."""
         return sum(lote.quantidade for lote in self.lotes)
+
+    @property
+    def quantidade_disponivel(self):
+        """Soma apenas dos lotes que ainda estão na validade (os únicos que podem ser vendidos)."""
+        hoje = date.today()
+        return sum(lote.quantidade for lote in self.lotes if lote.data_validade >= hoje)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'nome': self.nome,
+            'descricao': self.descricao,
+            'fabricante': self.fabricante,
+            'preco': self.preco,
+            'quantidade_total': self.quantidade_total,
+            'quantidade_disponivel': self.quantidade_disponivel,
+        }
 
     def __repr__(self):
         return f'<Produto {self.nome}>'
+
 
 class Lote(db.Model):
     __tablename__ = 'lotes'
@@ -50,10 +80,12 @@ class Lote(db.Model):
     def __repr__(self):
         return f'<Lote {self.codigo_lote} - Produto: {self.produto.nome}>'
 
+
 class HistoricoEstoque(db.Model):
     __tablename__ = 'historico_estoque'
     id = db.Column(db.Integer, primary_key=True)
-    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    # Horário local do servidor (antes era UTC e aparecia 3h adiantado na tela)
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.now)
     tipo_movimento = db.Column(db.Enum('Entrada', 'Saída', name='tipo_movimento_enum'), nullable=False)
     quantidade = db.Column(db.Integer, nullable=False)
     lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
