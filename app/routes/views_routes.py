@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, jsonify
-from .auth_routes import login_required
+from .auth_routes import login_required, admin_required
 from app.models import Produto, Usuario
 from app import db
 
@@ -12,6 +12,7 @@ def index():
 
 @bp_views.route('/usuarios')
 @login_required
+@admin_required
 def usuarios_page():
     return render_template('usuarios.html')
 
