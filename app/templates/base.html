@@ -1,42 +1,115 @@
+{% from "_icones.html" import icone, logo %}
+{% macro nav_item(endpoint, texto, nome_icone, badge=false) -%}
+{%- set ativo = request.endpoint == endpoint -%}
+<li>
+    <a href="{{ url_for(endpoint) }}" class="nav-link{% if ativo %} ativo{% endif %}"{% if ativo %} aria-current="page"{% endif %}>
+        {{ icone(nome_icone) }}
+        <span class="nav-texto">{{ texto }}</span>
+        {% if badge %}<span id="alert-badge" class="badge" hidden>0</span>{% endif %}
+    </a>
+</li>
+{%- endmacro %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Farmácia</title>
+    <meta name="color-scheme" content="dark">
+    <title>{% block title %}Sistema de Farmácia{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234caf50'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="{% if session.logged_in %}com-menu{% endif %}"
+      data-usuario-id="{{ session.user_id or '' }}"
+      data-dias-alerta="{{ config.DIAS_ALERTA_VENCIMENTO }}">
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
     {% if session.logged_in %}
-    <nav>
-        <a href="{{ url_for('views.index') }}" class="logo">Farmácia</a>
-        <ul class="nav-links">
-            <li><a href="{{ url_for('views.index') }}">Gestão</a></li>
-            <li><a href="{{ url_for('views.usuarios_page') }}">Usuários</a></li>
-            <li><a href="{{ url_for('views.produtos_page') }}">Produtos</a></li>
-            <li><a href="{{ url_for('views.estoque_page') }}">Estoque</a></li>
-            <li><a href="{{ url_for('views.historico_page') }}">Histórico</a></li>
-            <li>
-                <a href="{{ url_for('views.alertas_page') }}">
-                    Alertas
-                    <span id="alert-badge" class="badge" style="display: none;">0</span>
-                </a>
-            </li>
-            <li><a href="{{ url_for('auth.logout') }}">Sair</a></li>
-        </ul>
-    </nav>
+    <header class="topbar">
+        <button type="button" id="menu-toggle" class="botao-icone" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">
+            {{ icone('menu') }}
+        </button>
+        <a href="{{ url_for('views.index') }}" class="logo">{{ logo() }}<span>Farmácia</span></a>
+    </header>
+
+    <aside id="sidebar" class="sidebar" aria-label="Menu lateral">
+        <div class="sidebar-topo">
+            <a href="{{ url_for('views.index') }}" class="logo">{{ logo() }}<span>Farmácia</span></a>
+            <button type="button" id="menu-fechar" class="botao-icone" aria-label="Fechar menu">{{ icone('fechar') }}</button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Menu principal">
+            <p class="nav-secao">Visão geral</p>
+            <ul class="nav-links">
+                {{ nav_item('views.index', 'Painel', 'painel') }}
+                {{ nav_item('views.alertas_page', 'Alertas', 'alerta', badge=true) }}
+            </ul>
+
+            <p class="nav-secao">Estoque</p>
+            <ul class="nav-links">
+                {{ nav_item('views.produtos_page', 'Produtos', 'produtos') }}
+                {{ nav_item('views.estoque_page', 'Entrada de lotes', 'entrada') }}
+                {{ nav_item('views.historico_page', 'Histórico', 'historico') }}
+            </ul>
+
+            {% if session.is_admin %}
+            <p class="nav-secao">Administração</p>
+            <ul class="nav-links">
+                {{ nav_item('views.usuarios_page', 'Usuários', 'usuarios') }}
+            </ul>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-usuario">
+            <span class="avatar" aria-hidden="true">{{ (session.username or '?')[:1] | upper }}</span>
+            <div class="usuario-info">
+                <strong class="usuario-nome">{{ session.username }}</strong>
+                <span class="usuario-perfil">{{ 'Administrador' if session.is_admin else 'Funcionário' }}</span>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="botao-icone" title="Sair" aria-label="Sair do sistema">{{ icone('sair') }}</a>
+        </div>
+    </aside>
+    <div id="sidebar-fundo" class="sidebar-fundo" hidden></div>
     {% endif %}
 
-    <main>
+    <main id="conteudo" class="conteudo" tabindex="-1">
         {% block content %}{% endblock %}
+
+        <footer class="rodape">
+            <p>&copy; {{ ano_atual }} · Sistema de Gestão de Farmácia</p>
+        </footer>
     </main>
 
-    <footer>
-        <p>&copy; 2025 - Sistema de Gestão de Farmácia</p>
-    </footer>
+    {# Notificações: mensagens flash do servidor + toasts criados pelo JavaScript #}
+    <div id="toasts" class="toast-container" aria-live="polite">
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+            <div class="toast toast-{{ 'erro' if categoria in ('error', 'danger') else ('aviso' if categoria == 'warning' else ('sucesso' if categoria == 'success' else 'info')) }}" role="status" data-flash>
+                <span class="toast-texto">{{ mensagem }}</span>
+                <button type="button" class="toast-fechar" aria-label="Fechar notificação">&times;</button>
+            </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    {# Diálogo reutilizável: usado por confirmar() e pedirNumero() em nav.js #}
+    <dialog id="dialogo-app" class="dialogo" aria-labelledby="dialogo-titulo">
+        <form method="dialog" class="dialogo-form" novalidate>
+            <h2 id="dialogo-titulo" class="dialogo-titulo"></h2>
+            <div id="dialogo-corpo" class="dialogo-corpo"></div>
+            <div id="dialogo-campo" class="form-group" hidden>
+                <label for="dialogo-input" id="dialogo-label">Quantidade</label>
+                <input type="number" id="dialogo-input" inputmode="numeric" step="1">
+                <p id="dialogo-erro" class="campo-erro" role="alert"></p>
+            </div>
+            <div class="dialogo-acoes">
+                <button type="button" id="dialogo-cancelar" class="btn-secondary">Cancelar</button>
+                <button type="submit" id="dialogo-confirmar" value="confirmar" class="btn-primary">Confirmar</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="{{ url_for('static', filename='js/nav.js') }}"></script>
-    {% block scripts %}
-    {% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

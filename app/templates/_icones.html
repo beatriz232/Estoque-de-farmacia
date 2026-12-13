@@ -1,0 +1,41 @@
+{#- Ícones SVG inline (traço de 2px, herdam a cor do texto via currentColor).
+    Uso: {% from "_icones.html" import icone, logo %} ... {{ icone('produtos') }} -#}
+
+{% macro icone(nome, classe='icone') -%}
+<svg class="{{ classe }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if nome == 'painel' -%}
+<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+{%- elif nome == 'alerta' -%}
+<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+{%- elif nome == 'produtos' -%}
+<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>
+{%- elif nome == 'estoque' -%}
+<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>
+{%- elif nome == 'historico' -%}
+<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{%- elif nome == 'usuarios' -%}
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+{%- elif nome == 'sair' -%}
+<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>
+{%- elif nome == 'menu' -%}
+<path d="M3 6h18M3 12h18M3 18h18"/>
+{%- elif nome == 'fechar' -%}
+<path d="M18 6 6 18M6 6l12 12"/>
+{%- elif nome == 'busca' -%}
+<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+{%- elif nome == 'calendario' -%}
+<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+{%- elif nome == 'info' -%}
+<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+{%- elif nome == 'entrada' -%}
+<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro logo(classe='logo-marca') -%}
+<svg class="{{ classe }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+<rect width="32" height="32" rx="8" fill="#4caf50"/>
+<path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/>
+</svg>
+{%- endmacro %}
